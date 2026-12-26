@@ -1,0 +1,19 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# Drift report: identical roles, check mode forced on.
+#   ansible-playbook playbooks/audit.yml -i inventory/aws_ec2.yml
+# Anything reported "changed" is drift from the baseline; nothing is
+# modified. Exit code stays 0 — wire --check output into your own
+# alerting if you want failures on drift.
+- name: Audit EC2 instances against the hardening baseline (no changes)
+  hosts: all
+  become: true
+  gather_facts: true
+  check_mode: true
+  diff: true
+  roles:
+    - common
+    - ssh_hardening
+    - audit_logging
+    - kernel_hardening
+    - host_firewall

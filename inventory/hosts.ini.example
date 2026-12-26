@@ -1,0 +1,6 @@
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# Static inventory example — copy to hosts.ini and edit.
+[hardened]
+ec2-203-0-113-10.compute-1.amazonaws.com ansible_user=ubuntu
+# Amazon Linux example:
+# ec2-203-0-113-11.compute-1.amazonaws.com ansible_user=ec2-user

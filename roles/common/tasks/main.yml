@@ -1,0 +1,71 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+- name: Update package cache (Debian family)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+  tags: [cis_1]
+
+- name: Install baseline packages
+  ansible.builtin.package:
+    name: "{{ common_install_packages[ansible_os_family] }}"
+    state: present
+  tags: [cis_1, cis_2]
+
+- name: Remove legacy insecure clients
+  ansible.builtin.package:
+    name: "{{ common_remove_packages }}"
+    state: absent
+  tags: [cis_2]
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ common_timezone }}"
+  tags: [cis_2]
+
+- name: Enable and start chrony
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
+  when: ansible_os_family == "RedHat"
+  tags: [cis_2]
+
+- name: Enable and start chrony (Debian service name)
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+  when: ansible_os_family == "Debian"
+  tags: [cis_2]
+
+- name: Deploy login banner
+  ansible.builtin.copy:
+    dest: /etc/issue.net
+    content: "{{ common_banner_text }}"
+    owner: root
+    group: root
+    mode: "0644"
+  tags: [cis_1]
+
+- name: Password ageing policy in login.defs
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^{{ item.key }}\\s"
+    line: "{{ item.key }} {{ item.value }}"
+  loop:
+    - {key: PASS_MAX_DAYS, value: "{{ common_pass_max_days }}"}
+    - {key: PASS_MIN_DAYS, value: "{{ common_pass_min_days }}"}
+    - {key: PASS_WARN_AGE, value: "{{ common_pass_warn_age }}"}
+    - {key: UMASK, value: "{{ common_umask }}"}
+  tags: [cis_5]
+
+- name: Disable unused services where present
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ common_disable_services }}"
+  failed_when: false
+  tags: [cis_2]

@@ -1,0 +1,42 @@
+# Managed by Ansible — ansible-aws-hardening by Ayomide Olaniran Timothy (@Ayomide9ja)
+# Local edits will be overwritten. Change role defaults/group_vars instead.
+Port {{ ssh_hardening_port }}
+AddressFamily any
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+PermitRootLogin {{ ssh_hardening_permit_root_login }}
+PasswordAuthentication {{ ssh_hardening_password_authentication }}
+ChallengeResponseAuthentication {{ ssh_hardening_challenge_response_authentication }}
+PubkeyAuthentication {{ ssh_hardening_pubkey_authentication }}
+PermitEmptyPasswords no
+UsePAM yes
+AllowGroups {{ ssh_hardening_allow_groups | join(' ') }}
+MaxAuthTries {{ ssh_hardening_max_auth_tries }}
+LoginGraceTime {{ ssh_hardening_login_grace_time }}
+ClientAliveInterval {{ ssh_hardening_client_alive_interval }}
+ClientAliveCountMax {{ ssh_hardening_client_alive_count_max }}
+MaxSessions 4
+
+X11Forwarding {{ ssh_hardening_x11_forwarding }}
+AllowTcpForwarding {{ ssh_hardening_allow_tcp_forwarding }}
+AllowAgentForwarding {{ ssh_hardening_allow_agent_forwarding }}
+PermitTunnel no
+GatewayPorts no
+
+# Modern crypto only (OpenSSH >= 8.0)
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512
+HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp256,rsa-sha2-512,rsa-sha2-256
+
+Banner {{ ssh_hardening_banner_path }}
+LogLevel VERBOSE
+SyslogFacility AUTH
+StrictModes yes
+IgnoreRhosts yes
+HostbasedAuthentication no
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server

@@ -1,0 +1,102 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+- name: Fail closed if admin CIDRs are missing or world-open
+  ansible.builtin.assert:
+    that:
+      - hardening_admin_cidrs is defined
+      - hardening_admin_cidrs | length > 0
+      - "'0.0.0.0/0' not in hardening_admin_cidrs"
+      - "'::/0' not in hardening_admin_cidrs"
+    fail_msg: >-
+      Set hardening_admin_cidrs in inventory/group_vars/all.yml to your
+      admin/VPN CIDRs (never 0.0.0.0/0) before running the firewall role.
+  tags: [cis_3]
+
+- name: Install host firewall package
+  ansible.builtin.package:
+    name: "{{ host_firewall_package[ansible_os_family] }}"
+    state: present
+  tags: [cis_3]
+
+# --- Debian family: UFW ---
+- name: UFW default deny incoming
+  community.general.ufw:
+    direction: incoming
+    policy: deny
+  when: ansible_os_family == "Debian"
+  tags: [cis_3]
+
+- name: UFW allow SSH from admin CIDRs only
+  community.general.ufw:
+    rule: allow
+    port: "{{ host_firewall_ssh_port }}"
+    proto: tcp
+    src: "{{ item }}"
+    comment: "SSH from admin CIDR (ansible-aws-hardening)"
+  loop: "{{ hardening_admin_cidrs }}"
+  when: ansible_os_family == "Debian"
+  tags: [cis_3]
+
+- name: UFW allow HTTP/HTTPS when this host serves web traffic
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: tcp
+  loop:
+    - {port: "80", enabled: "{{ host_firewall_allow_http }}"}
+    - {port: "443", enabled: "{{ host_firewall_allow_https }}"}
+  when:
+    - ansible_os_family == "Debian"
+    - item.enabled | bool
+  tags: [cis_3]
+
+- name: Enable UFW with logging
+  community.general.ufw:
+    state: enabled
+    logging: "on"
+  when: ansible_os_family == "Debian"
+  tags: [cis_3]
+
+# --- RedHat family: firewalld ---
+- name: Enable and start firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+  when: ansible_os_family == "RedHat"
+  tags: [cis_3]
+
+- name: firewalld rich rule — SSH from admin CIDRs only
+  ansible.posix.firewalld:
+    rich_rule: >-
+      rule family="ipv4" source address="{{ item }}"
+      port port="{{ host_firewall_ssh_port }}" protocol="tcp" accept
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ hardening_admin_cidrs }}"
+  when: ansible_os_family == "RedHat"
+  tags: [cis_3]
+
+- name: firewalld remove blanket SSH service (rich rules govern access)
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    immediate: true
+    state: disabled
+  when: ansible_os_family == "RedHat"
+  tags: [cis_3]
+
+- name: firewalld allow HTTP/HTTPS when this host serves web traffic
+  ansible.posix.firewalld:
+    service: "{{ item.service }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop:
+    - {service: http, enabled: "{{ host_firewall_allow_http }}"}
+    - {service: https, enabled: "{{ host_firewall_allow_https }}"}
+  when:
+    - ansible_os_family == "RedHat"
+    - item.enabled | bool
+  tags: [cis_3]

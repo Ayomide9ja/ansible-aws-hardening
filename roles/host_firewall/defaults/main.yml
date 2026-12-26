@@ -1,0 +1,9 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# REQUIRED in group_vars: hardening_admin_cidrs (no default on purpose).
+host_firewall_ssh_port: 22
+host_firewall_allow_http: false
+host_firewall_allow_https: false
+host_firewall_package:
+  Debian: ufw
+  RedHat: firewalld

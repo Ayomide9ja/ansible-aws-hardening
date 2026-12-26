@@ -1,0 +1,17 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# Dynamic inventory: every running instance tagged Hardening=enabled.
+# Copy to aws_ec2.yml (gitignored) and edit regions/tags.
+plugin: amazon.aws.aws_ec2
+regions:
+  - eu-west-1
+filters:
+  instance-state-name: running
+  "tag:Hardening": "enabled"
+keyed_groups:
+  - key: tags.Environment
+    prefix: env
+hostnames:
+  - dns-name
+compose:
+  ansible_user: "'ubuntu'"

@@ -1,0 +1,11 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+- name: Apply kernel and network sysctl hardening
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: "{{ kernel_hardening_sysctl_file }}"
+    state: present
+    reload: true
+  loop: "{{ kernel_hardening_sysctl_settings | dict2items }}"
+  tags: [cis_1, cis_3]

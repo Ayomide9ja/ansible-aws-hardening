@@ -1,0 +1,25 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# Apply the full hardening baseline. Run playbooks/audit.yml first.
+- name: Harden EC2 instances (CIS-aligned baseline)
+  hosts: all
+  become: true
+  gather_facts: true
+  pre_tasks:
+    - name: Refuse unsupported OS families early
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family in ["Debian", "RedHat"]
+        fail_msg: "Only Debian/Ubuntu and RedHat/Amazon Linux families are supported."
+      tags: [always]
+  roles:
+    - role: common
+      tags: [common, cis_1, cis_2]
+    - role: ssh_hardening
+      tags: [ssh, cis_5]
+    - role: audit_logging
+      tags: [audit, cis_4]
+    - role: kernel_hardening
+      tags: [kernel, cis_1, cis_3]
+    - role: host_firewall
+      tags: [firewall, cis_3]

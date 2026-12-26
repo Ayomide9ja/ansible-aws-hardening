@@ -1,0 +1,25 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+- name: Install auditd
+  ansible.builtin.package:
+    name: "{{ audit_logging_package[ansible_os_family] }}"
+    state: present
+  tags: [cis_4]
+
+- name: Deploy CIS audit watch rules
+  ansible.builtin.template:
+    src: hardening.rules.j2
+    dest: "{{ audit_logging_rules_file }}"
+    owner: root
+    group: root
+    mode: "0640"
+    backup: true
+  notify: Reload audit rules
+  tags: [cis_4]
+
+- name: Enable and start auditd
+  ansible.builtin.service:
+    name: "{{ audit_logging_service }}"
+    state: started
+    enabled: true
+  tags: [cis_4]

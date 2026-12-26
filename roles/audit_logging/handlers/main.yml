@@ -1,0 +1,5 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+- name: Reload audit rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true

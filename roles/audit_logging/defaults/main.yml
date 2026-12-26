@@ -1,0 +1,10 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+audit_logging_package:
+  Debian: auditd
+  RedHat: audit
+audit_logging_service: auditd
+audit_logging_rules_file: /etc/audit/rules.d/99-hardening.rules
+# Immutable rules (-e 2) need a reboot to change; opt in deliberately.
+audit_logging_immutable_rules: false
+audit_logging_buffer_size: 8192

@@ -1,0 +1,16 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+# Operator settings for every hardened host. Edit before first run.
+
+# CIDRs allowed to SSH in. REQUIRED — the firewall role fails closed
+# without this, and refuses 0.0.0.0/0. Use your office/VPN egress /32s.
+hardening_admin_cidrs:
+  - "203.0.113.10/32"
+
+# Group whose members may SSH in (must exist on the host / in your IdP).
+ssh_hardening_allow_groups:
+  - sshusers
+
+# Set true only on hosts that genuinely serve web traffic.
+host_firewall_allow_http: false
+host_firewall_allow_https: false

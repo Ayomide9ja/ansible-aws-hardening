@@ -1,0 +1,21 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+common_timezone: UTC
+common_banner_text: |
+  Authorized access only. All activity on this system is logged and
+  monitored. Disconnect immediately if you are not an authorized user.
+common_pass_max_days: 90
+common_pass_min_days: 7
+common_pass_warn_age: 14
+common_umask: "027"
+common_remove_packages:
+  - telnet
+  - rsh-client
+  - talk
+common_disable_services:
+  - avahi-daemon
+  - cups
+  - rpcbind
+common_install_packages:
+  Debian: [chrony, auditd, fail2ban, unattended-upgrades]
+  RedHat: [chrony, audit, fail2ban, dnf-automatic]

@@ -1,0 +1,13 @@
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ansible/
+*.retry
+# Real inventories carry instance addresses — keep them local
+inventory/aws_ec2.yml
+inventory/hosts.ini
+inventory/host_vars/
+*.pem
+*.key

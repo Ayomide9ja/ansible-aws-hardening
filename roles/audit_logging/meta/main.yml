@@ -1,0 +1,13 @@
+---
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+galaxy_info:
+  author: Ayomide Olaniran Timothy
+  description: auditd with CIS watch rules for identity, sudo, SSH and modules
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy, noble]
+    - name: Amazon Linux
+      versions: ["2023"]
+dependencies: []
