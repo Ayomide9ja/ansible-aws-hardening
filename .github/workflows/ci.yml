@@ -1,0 +1,28 @@
+# Author: Ayomide Olaniran Timothy (@Ayomide9ja)
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: pip install -r requirements-dev.txt
+      - name: Install collections
+        run: ansible-galaxy collection install -r requirements.yml
+      - name: YAML lint
+        run: yamllint .
+      - name: Ansible lint
+        run: ansible-lint playbooks/ roles/
+      - name: Playbook syntax check
+        run: |
+          ansible-playbook --syntax-check playbooks/site.yml -i inventory/hosts.ini.example
+          ansible-playbook --syntax-check playbooks/audit.yml -i inventory/hosts.ini.example
+      - name: Tests
+        run: python -m pytest tests/ -q
